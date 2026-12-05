@@ -1,0 +1,14 @@
+{
+  "name": "Quantum Exposure Check",
+  "short_name": "Quantum Check",
+  "description": "Check if a Bitcoin, EVM, Solana or Tron wallet has its public key exposed on-chain.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
