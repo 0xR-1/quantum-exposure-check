@@ -18,9 +18,10 @@ No quantum computer can break these signatures today. The point is to understand
 
 **Wallet check**
 - Bitcoin: Legacy (P2PKH), Script (P2SH), Native SegWit (P2WPKH / P2WSH) and Taproot (P2TR)
-- EVM: Ethereum, BNB Chain and Base, checked together, because one key controls the same address on every EVM chain
+- EVM: Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon, checked together, because one key controls the same address on every EVM chain
 - Detects address reuse, Taproot key exposure, old P2PK outputs and smart contract accounts
 - Clear next steps for every result
+- Share a result with a link that opens the same check
 
 **Scam check**
 - Flags fake "quantum upgrade" and "migration" links and messages
@@ -45,11 +46,12 @@ No quantum computer can break these signatures today. The point is to understand
 - Read-only. It never asks for a seed phrase, private key or wallet connection.
 - Runs entirely in your browser. Nothing you enter is stored or sent anywhere except public blockchain APIs.
 - If you paste a list of words by mistake, the tool warns you instead of sending it.
+- Shared links keep the address after `#`, so it stays in the browser and is never sent to the site's server.
 
 ## Data sources
 
 - Bitcoin: [mempool.space](https://mempool.space) API, with [blockstream.info](https://blockstream.info) as backup
-- EVM: public RPC endpoints for Ethereum, BNB Chain and Base
+- EVM: public RPC endpoints for Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon
 
 If every source is unreachable, the tool says so. It never shows estimated or placeholder data.
 

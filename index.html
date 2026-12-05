@@ -96,6 +96,7 @@ input:focus,textarea:focus{border-color:rgba(56,189,248,.6);box-shadow:0 0 0 4px
 .steps li{padding:12px 14px 12px 40px;border-radius:12px;background:rgba(7,11,20,.55);border:1px solid var(--line);font-size:14.5px;line-height:1.5;position:relative;color:#d5dde9}
 .steps li:before{content:'';position:absolute;left:14px;top:15px;width:14px;height:14px;border-radius:50%;background:rgba(52,224,180,.15);border:1px solid var(--mint)}
 .steps li:after{content:'';position:absolute;left:19px;top:18px;width:3px;height:6px;border:solid var(--mint);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
 .meter{margin-top:16px;height:10px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,.12)}
 .meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s;box-shadow:0 0 14px currentColor}
@@ -136,7 +137,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <section class="panel" id="panel-wallet">
 <div class="box">
 <h2>Public key exposure</h2>
-<p>Paste a Bitcoin address (1, 3, bc1q, bc1p) or an EVM address (0x). EVM addresses are checked on Ethereum, BNB Chain and Base.</p>
+<p>Paste a Bitcoin address (1, 3, bc1q, bc1p) or an EVM address (0x). EVM addresses are checked on Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon.</p>
 <form class="row-input" id="wallet-form" autocomplete="off">
 <input id="wallet-input" placeholder="bc1q... / 1... / 3... / bc1p... / 0x..." spellcheck="false">
 <button class="btn" id="wallet-btn" type="submit">Check</button>
@@ -156,7 +157,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <dl class="kv" id="w-kv"></dl>
 <div class="chains" id="w-chains"></div>
 <div class="steps"><h4>What to do</h4><ul id="w-steps"></ul></div>
-<div class="foot"><span id="w-src"></span><button class="btn ghost" id="w-copy" type="button">Copy report</button></div>
+<div class="foot"><span id="w-src"></span><span class="acts"><button class="btn ghost" id="w-share" type="button">Share</button><button class="btn ghost" id="w-copy" type="button">Copy report</button></span></div>
 </div>
 </div>
 </section>
@@ -218,7 +219,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 </div>
 </section>
 
-<footer>Bitcoin data from the public mempool.space API with blockstream.info as backup. EVM data from public RPC endpoints. Nothing you enter is stored. Results are informational and not financial or security advice.</footer>
+<footer>Bitcoin data from the public mempool.space API with blockstream.info as backup. EVM data from public RPC endpoints. Shared links keep the address after the # sign, so it is never sent to this site's server. Nothing you enter is stored. Results are informational and not financial or security advice.</footer>
 </div>
 
 <script>
@@ -227,9 +228,12 @@ const BTC_APIS=['https://mempool.space/api','https://blockstream.info/api'];
 const EVM_CHAINS=[
   {name:'Ethereum',rpc:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'],sym:'ETH'},
   {name:'BNB Chain',rpc:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org'],sym:'BNB'},
-  {name:'Base',rpc:['https://base-rpc.publicnode.com','https://mainnet.base.org'],sym:'ETH'}
+  {name:'Base',rpc:['https://base-rpc.publicnode.com','https://mainnet.base.org'],sym:'ETH'},
+  {name:'Arbitrum',rpc:['https://arbitrum-one-rpc.publicnode.com','https://arb1.arbitrum.io/rpc'],sym:'ETH'},
+  {name:'Optimism',rpc:['https://optimism-rpc.publicnode.com','https://mainnet.optimism.io'],sym:'ETH'},
+  {name:'Polygon',rpc:['https://polygon-bor-rpc.publicnode.com','https://polygon-rpc.com'],sym:'POL'}
 ];
-let walletReport='',scamReport='';
+let walletReport='',scamReport='',lastShare=null;
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('[data-tab]').forEach(x=>{
@@ -344,8 +348,8 @@ async function checkEvm(addr){
       steps:['Nothing to do. A fresh, unused address is the safest starting point.']};
   }
   const chains=rows.map(r=>r.fail?{name:r.ch.name,pill:'grey',label:'Unavailable'}:r.contract?{name:r.ch.name,pill:'blue',label:'Contract'}:{name:r.ch.name,pill:sent?'red':'green',label:`${r.nonce>0?'Key exposed':sent?'Exposed via other chain':'Hidden'} · ${fmt(r.bal,6)} ${r.ch.sym}`});
-  const kv=[['Address',addr],['Type','EVM account'],['Outgoing transactions',ok.map(r=>`${r.ch.name}: ${r.nonce}`).join(' · ')]];
-  return{...v,net:'EVM · ETHEREUM · BNB CHAIN · BASE',kv,chains,src:'Source: public RPC endpoints'};
+  const kv=[['Address',addr],['Type','EVM account'],['Networks checked',`${ok.length} of ${rows.length}`],['Outgoing transactions',fmt(ok.reduce((a,r)=>a+r.nonce,0),0)]];
+  return{...v,net:'EVM · 6 NETWORKS',kv,chains,src:'Source: public RPC endpoints'};
 }
 
 function renderWallet(addr,r){
@@ -365,6 +369,8 @@ function renderWallet(addr,r){
   $('w-src').textContent=r.src;
   walletReport=[`Quantum exposure check`,`Address: ${addr}`,`Network: ${r.net}`,`Result: ${r.title}`,r.msg,...r.chains.map(c=>`${c.name}: ${c.label}`),`Never share your recovery phrase with anyone.`].join('\n');
   $('wallet-result').hidden=false;
+  lastShare={addr,title:r.title};
+  history.replaceState(null,'','#a='+encodeURIComponent(addr));
 }
 
 async function runWallet(){
@@ -453,6 +459,28 @@ async function copy(text,btn){
 }
 $('w-copy').addEventListener('click',e=>copy(walletReport,e.currentTarget));
 $('s-copy').addEventListener('click',e=>copy(scamReport,e.currentTarget));
+
+$('w-share').addEventListener('click',async e=>{
+  if(!lastShare)return;
+  const url=location.origin+location.pathname+'#a='+encodeURIComponent(lastShare.addr);
+  const text=`My wallet quantum exposure result: ${lastShare.title}. Check yours:`;
+  if(navigator.share){
+    try{await navigator.share({title:'Quantum Exposure Check',text,url});return}catch(err){if(err.name==='AbortError')return}
+  }
+  copy(text+' '+url,e.currentTarget);
+});
+
+function fromHash(){
+  const m=location.hash.match(/^#a=([^&]+)/);
+  if(!m)return;
+  const a=decodeURIComponent(m[1]).trim();
+  if(!a||a===$('wallet-input').value.trim())return;
+  $('wallet-input').value=a;
+  document.querySelector('[data-tab="wallet"]').click();
+  runWallet();
+}
+window.addEventListener('hashchange',fromHash);
+fromHash();
 </script>
 </body>
 </html>
