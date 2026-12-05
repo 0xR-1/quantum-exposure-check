@@ -32,6 +32,10 @@ No quantum computer can break these signatures today. The point is to understand
 - Where Bitcoin (BIP-360) and Ethereum stand on post-quantum migration
 - Good habits you can apply today
 
+## Languages
+
+English, العربية, 中文, Türkçe, हिन्दी, বাংলা and Українська. The tool picks your browser language automatically, and you can switch anytime from the language menu. Arabic is shown right to left.
+
 ## Results
 
 | Result | Meaning |
