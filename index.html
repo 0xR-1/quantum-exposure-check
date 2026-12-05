@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Exposure Check</title>
+<meta name="description" content="Check whether a Bitcoin or EVM wallet has its public key exposed on-chain, and spot fake quantum upgrade scams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--bg2:#0b1220;--card:rgba(17,25,43,.72);--line:rgba(148,163,184,.14);--line2:rgba(148,163,184,.22);--ink:#e6edf7;--muted:#8b98ad;--mint:#34e0b4;--cyan:#38bdf8;--green:#22c55e;--amber:#f5b341;--red:#f05252;--grey:#64748b;--blue:#818cf8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;background:
+radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.14),transparent 60%),
+radial-gradient(700px 500px at -10% 30%,rgba(52,224,180,.10),transparent 60%),var(--bg)}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 75%)}
+.notice{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;text-align:center;font-size:13.5px;padding:11px 16px;line-height:1.4;color:#cfe9e1;background:linear-gradient(90deg,rgba(52,224,180,.12),rgba(56,189,248,.10));border-bottom:1px solid rgba(52,224,180,.25)}
+.notice b{color:var(--mint)}
+.notice svg{flex:none}
+.wrap{position:relative;max-width:780px;margin:0 auto;padding:44px 18px 60px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:2.5px;color:var(--mint);border:1px solid rgba(52,224,180,.35);background:rgba(52,224,180,.08);padding:7px 12px;border-radius:999px;margin-bottom:20px}
+.tag:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{font-size:clamp(34px,7vw,56px);line-height:1.04;letter-spacing:-1.5px;font-weight:700}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--mint),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin-top:16px;color:var(--muted);font-size:17px;line-height:1.6;max-width:620px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:32px;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(11,18,32,.7);backdrop-filter:blur(8px)}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:600;font-size:14.5px;padding:12px 8px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);cursor:pointer;transition:.2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--ink);background:linear-gradient(180deg,rgba(56,189,248,.16),rgba(52,224,180,.08));border-color:rgba(56,189,248,.35);box-shadow:0 0 24px -8px rgba(56,189,248,.6)}
+.panel{margin-top:20px}
+.panel[hidden]{display:none}
+.box{border:1px solid var(--line);border-radius:20px;background:var(--card);backdrop-filter:blur(10px);padding:24px;box-shadow:0 20px 50px -30px rgba(0,0,0,.8)}
+.box h2{font-size:20px;font-weight:700}
+.box>p{color:var(--muted);margin-top:8px;line-height:1.55;font-size:15px}
+.row-input{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+input,textarea{flex:1 1 320px;width:100%;font-family:'JetBrains Mono',monospace;font-size:14.5px;padding:15px 16px;border:1px solid var(--line2);border-radius:14px;background:rgba(7,11,20,.8);color:var(--ink);outline:none;resize:vertical;transition:.2s}
+input::placeholder,textarea::placeholder{color:#4b5768}
+input:focus,textarea:focus{border-color:rgba(56,189,248,.6);box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;font-size:15.5px;padding:15px 26px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--mint),var(--cyan));color:#04121a;cursor:pointer;box-shadow:0 10px 30px -10px rgba(56,189,248,.7);transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:rgba(148,163,184,.08);color:var(--ink);font-size:13.5px;padding:10px 16px;border:1px solid var(--line2);box-shadow:none}
+.samples{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.samples span{font-size:12.5px;color:var(--muted);margin-right:4px;font-family:'JetBrains Mono',monospace;letter-spacing:1px}
+.chip{font-family:inherit;font-size:13px;font-weight:600;padding:8px 13px;border:1px solid var(--line2);border-radius:999px;background:rgba(7,11,20,.6);cursor:pointer;color:#c7d2e2;transition:.2s}
+.chip:hover{border-color:rgba(52,224,180,.5);color:var(--mint)}
+.err{margin-top:16px;padding:14px 16px;border:1px solid rgba(240,82,82,.4);border-radius:14px;background:rgba(240,82,82,.1);color:#ffb4b4;font-weight:500;line-height:1.5}
+.err[hidden],.result[hidden]{display:none}
+.result{margin-top:18px;border:1px solid var(--line);border-radius:20px;background:var(--card);backdrop-filter:blur(10px);overflow:hidden;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.band{--c:var(--grey);display:flex;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent)}
+.band.green{--c:var(--green)}.band.amber{--c:var(--amber)}.band.red{--c:var(--red)}.band.grey{--c:var(--grey)}
+.result:has(.band.green){box-shadow:0 0 50px -20px var(--green)}
+.result:has(.band.amber){box-shadow:0 0 50px -20px var(--amber)}
+.result:has(.band.red){box-shadow:0 0 50px -20px var(--red)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 0 18px var(--c)}
+.band h3{font-size:21px;color:var(--ink)}
+.band small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--c);margin-bottom:3px}
+.inner{padding:20px 24px 22px}
+.inner p{line-height:1.6;font-size:15.5px;color:#cbd5e1}
+.kv{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;font-size:13.5px}
+.kv div:nth-child(odd){background:rgba(148,163,184,.04)}
+.kv div+div{border-top:1px solid var(--line)}
+.kv dt{color:var(--muted)}
+.kv dd{font-family:'JetBrains Mono',monospace;text-align:right;word-break:break-all;color:var(--ink)}
+.chains{margin-top:14px;display:grid;gap:8px}
+.chains:empty{display:none}
+.chain{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:rgba(7,11,20,.5)}
+.pill{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:5px 10px;border-radius:999px;white-space:nowrap;border:1px solid}
+.pill.red{color:#ff9b9b;background:rgba(240,82,82,.12);border-color:rgba(240,82,82,.35)}
+.pill.green{color:#86efac;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
+.pill.grey{color:#a5b0c2;background:rgba(100,116,139,.15);border-color:rgba(100,116,139,.35)}
+.pill.blue{color:#c7cbff;background:rgba(129,140,248,.12);border-color:rgba(129,140,248,.35)}
+.steps{margin-top:20px}
+.steps h4{font-size:13px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.steps ul{list-style:none;display:grid;gap:8px}
+.steps li{padding:12px 14px 12px 40px;border-radius:12px;background:rgba(7,11,20,.55);border:1px solid var(--line);font-size:14.5px;line-height:1.5;position:relative;color:#d5dde9}
+.steps li:before{content:'';position:absolute;left:14px;top:15px;width:14px;height:14px;border-radius:50%;background:rgba(52,224,180,.15);border:1px solid var(--mint)}
+.steps li:after{content:'';position:absolute;left:19px;top:18px;width:3px;height:6px;border:solid var(--mint);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.meter{margin-top:16px;height:10px;border-radius:999px;overflow:hidden;background:rgba(148,163,184,.12)}
+.meter i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s;box-shadow:0 0 14px currentColor}
+.flags{margin-top:16px;display:grid;gap:8px}
+.flag{padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.5;border:1px solid;border-left-width:4px}
+.flag.danger{background:rgba(240,82,82,.08);border-color:rgba(240,82,82,.35);color:#ffc2c2}
+.flag.warn{background:rgba(245,179,65,.08);border-color:rgba(245,179,65,.35);color:#ffe0a6}
+.flag.safe{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.35);color:#b6f2c9}
+.flag.info{background:rgba(100,116,139,.1);border-color:rgba(100,116,139,.35);color:#cbd5e1}
+.rule{margin-top:16px;padding:14px 16px;border:1px solid rgba(56,189,248,.3);border-radius:14px;font-size:14.5px;line-height:1.55;background:rgba(56,189,248,.07);color:#cfe7f7}
+.rule b{color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card);transition:.2s}
+.card:hover{border-color:rgba(56,189,248,.4);transform:translateY(-2px)}
+.card .code{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--mint);background:rgba(52,224,180,.08);border:1px solid rgba(52,224,180,.25);padding:4px 8px;border-radius:8px}
+.card h3{font-size:17px;margin:12px 0 6px}
+.card p{font-size:14px;line-height:1.55;color:var(--muted)}
+.legend{display:grid;gap:10px;margin-top:16px}
+.legend div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5;color:#cbd5e1}
+.legend i{width:12px;height:12px;border-radius:50%;flex:none;margin-top:5px;box-shadow:0 0 10px currentColor}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.7}
+@media(max-width:560px){.row-input .btn{flex:1 1 100%}.grid{grid-template-columns:1fr}.tabs button{font-size:13px;padding:11px 4px}.tabs svg{display:none}.box,.inner{padding:18px}.band{padding:18px}}
+</style>
+</head>
+<body>
+<div class="notice"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34e0b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Safety first:</b> this tool never asks for a seed phrase or private key. It only reads public addresses.</span></div>
+<div class="wrap">
+<span class="tag">POST-QUANTUM · READ-ONLY</span>
+<h1>Is your wallet <em>quantum</em> exposed?</h1>
+<p class="lead">Check whether a wallet's public key is already visible on-chain, spot fake "quantum upgrade" scams, and learn what real post-quantum migration looks like.</p>
+
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-tab="wallet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2M2 10h20"/></svg>Wallet check</button>
+<button role="tab" aria-selected="false" data-tab="scam"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Scam check</button>
+<button role="tab" aria-selected="false" data-tab="guide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg>Guide</button>
+</div>
+
+<section class="panel" id="panel-wallet">
+<div class="box">
+<h2>Public key exposure</h2>
+<p>Paste a Bitcoin address (1, 3, bc1q, bc1p) or an EVM address (0x). EVM addresses are checked on Ethereum, BNB Chain and Base.</p>
+<form class="row-input" id="wallet-form" autocomplete="off">
+<input id="wallet-input" placeholder="bc1q... / 1... / 3... / bc1p... / 0x..." spellcheck="false">
+<button class="btn" id="wallet-btn" type="submit">Check</button>
+</form>
+<div class="samples"><span>Try:</span>
+<button class="chip" data-sample="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">Genesis address</button>
+<button class="chip" data-sample="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh">Native SegWit</button>
+<button class="chip" data-sample="bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr">Taproot</button>
+<button class="chip" data-sample="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">EVM wallet</button>
+</div>
+</div>
+<div class="err" id="wallet-err" hidden></div>
+<div class="result" id="wallet-result" hidden>
+<div class="band" id="w-band"><span class="dot"></span><div><small id="w-net"></small><h3 id="w-title"></h3></div></div>
+<div class="inner">
+<p id="w-msg"></p>
+<dl class="kv" id="w-kv"></dl>
+<div class="chains" id="w-chains"></div>
+<div class="steps"><h4>What to do</h4><ul id="w-steps"></ul></div>
+<div class="foot"><span id="w-src"></span><button class="btn ghost" id="w-copy" type="button">Copy report</button></div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="panel-scam" hidden>
+<div class="box">
+<h2>Fake quantum upgrade check</h2>
+<p>Paste a suspicious link or message that claims your wallet needs a "quantum upgrade" or migration.</p>
+<form id="scam-form" autocomplete="off">
+<div class="row-input"><textarea id="scam-input" rows="3" placeholder="https://... or the message text"></textarea></div>
+<div class="row-input"><button class="btn" type="submit">Analyze</button></div>
+</form>
+<div class="samples"><span>Try:</span>
+<button class="chip" data-scam="https://metamask-quantum-migration.xyz/claim">Fake migration link</button>
+<button class="chip" data-scam="URGENT: upgrade your wallet to quantum-safe within 24 hours. Enter your 12 words to keep your funds.">Pressure message</button>
+<button class="chip" data-scam="https://csrc.nist.gov/projects/post-quantum-cryptography">Official NIST page</button>
+</div>
+</div>
+<div class="err" id="scam-err" hidden></div>
+<div class="result" id="scam-result" hidden>
+<div class="band" id="s-band"><span class="dot"></span><div><small>RISK SIGNALS</small><h3 id="s-title"></h3></div></div>
+<div class="inner">
+<p id="s-msg"></p>
+<div class="meter"><i id="s-meter"></i></div>
+<div class="flags" id="s-flags"></div>
+<div class="rule"><b>Rule of thumb:</b> real post-quantum upgrades arrive through protocol upgrades and official wallet app updates. They never require visiting a website, connecting your wallet to "migrate", or typing your recovery phrase anywhere.</div>
+<div class="foot"><span>This is a pattern check, not a guarantee. When unsure, do not interact.</span><button class="btn ghost" id="s-copy" type="button">Copy report</button></div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="panel-guide" hidden>
+<div class="box">
+<h2>Why exposure matters</h2>
+<p>Bitcoin and EVM wallets sign with elliptic curve keys. A large enough quantum computer could, in theory, derive a private key from a public key. Most addresses only show a hash of the public key until the first spend. After that, the key is public forever.</p>
+<div class="legend">
+<div><i style="background:var(--green);color:var(--green)"></i>Hidden: the public key has never been revealed. Only its hash is on-chain.</div>
+<div><i style="background:var(--amber);color:var(--amber)"></i>Exposed by reuse: funds sit on an address that has already spent, so its key is public.</div>
+<div><i style="background:var(--red);color:var(--red)"></i>Exposed by design: Taproot outputs show a key directly, and very old P2PK outputs show the full key.</div>
+<div><i style="background:var(--grey);color:var(--grey)"></i>Empty: no balance, so nothing is at risk right now.</div>
+</div>
+</div>
+<div class="grid">
+<div class="card"><span class="code">NIST FIPS 203</span><h3>ML-KEM</h3><p>Standard for quantum-safe key exchange, used to protect connections rather than sign transactions.</p></div>
+<div class="card"><span class="code">NIST FIPS 204</span><h3>ML-DSA</h3><p>Lattice-based digital signatures. A leading candidate for signing transactions after the transition.</p></div>
+<div class="card"><span class="code">NIST FIPS 205</span><h3>SLH-DSA</h3><p>Hash-based signatures. Larger, but built only on hash functions that have been studied for decades.</p></div>
+<div class="card"><span class="code">BITCOIN · BIP-360</span><h3>P2MR output type</h3><p>A draft proposal for a new output type that removes Taproot's key-path exposure. A first step, not a full migration.</p></div>
+<div class="card"><span class="code">ETHEREUM · LEAN ROADMAP</span><h3>Hash-based validators</h3><p>Ethereum is testing hash-based validator signatures on dedicated post-quantum devnets ahead of a multi-year migration.</p></div>
+<div class="card"><span class="code">REALITY CHECK</span><h3>No threat today</h3><p>No quantum computer can break Bitcoin or Ethereum signatures today. Preparing early is about time, not panic.</p></div>
+</div>
+<div class="box" style="margin-top:16px">
+<h2>Good habits now</h2>
+<div class="steps"><ul>
+<li>Use a fresh receiving address every time, and let your wallet send change to new addresses.</li>
+<li>Keep long-term savings on addresses that have never spent.</li>
+<li>When moving funds, send a small test amount first.</li>
+<li>Only update wallets and firmware from official sources. Ignore DMs about "quantum migration".</li>
+</ul></div>
+</div>
+</section>
+
+<footer>Bitcoin data from the public mempool.space API with blockstream.info as backup. EVM data from public RPC endpoints. Nothing you enter is stored. Results are informational and not financial or security advice.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const BTC_APIS=['https://mempool.space/api','https://blockstream.info/api'];
+const EVM_CHAINS=[
+  {name:'Ethereum',rpc:['https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'],sym:'ETH'},
+  {name:'BNB Chain',rpc:['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org'],sym:'BNB'},
+  {name:'Base',rpc:['https://base-rpc.publicnode.com','https://mainnet.base.org'],sym:'ETH'}
+];
+let walletReport='',scamReport='';
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>{
+    const on=x===b;
+    x.setAttribute('aria-selected',on);
+    $('panel-'+x.dataset.tab).hidden=!on;
+  });
+}));
+
+function withTimeout(ms){
+  const c=new AbortController();
+  const t=setTimeout(()=>c.abort(),ms);
+  return{signal:c.signal,done:()=>clearTimeout(t)};
+}
+
+function detect(a){
+  if(a.split(/\s+/).length>=6)return{error:'That looks like a list of words. Never paste a recovery phrase anywhere. Enter a public address only.'};
+  if(/^bc1p[02-9ac-hj-np-z]{58}$/i.test(a))return{net:'btc',key:'p2tr',name:'Taproot (P2TR)'};
+  if(/^bc1q[02-9ac-hj-np-z]{38}$/i.test(a))return{net:'btc',key:'p2wpkh',name:'Native SegWit (P2WPKH)'};
+  if(/^bc1q[02-9ac-hj-np-z]{58}$/i.test(a))return{net:'btc',key:'p2wsh',name:'SegWit script (P2WSH)'};
+  if(/^1[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a))return{net:'btc',key:'p2pkh',name:'Legacy (P2PKH)'};
+  if(/^3[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a))return{net:'btc',key:'p2sh',name:'Script (P2SH)'};
+  if(/^0x[a-fA-F0-9]{40}$/.test(a))return{net:'evm',key:'evm',name:'EVM account'};
+  return{error:'Unsupported format. Use a Bitcoin mainnet address (1, 3, bc1q, bc1p) or an EVM address (0x).'};
+}
+
+async function btcGet(path){
+  for(const base of BTC_APIS){
+    const t=withTimeout(8000);
+    try{
+      const r=await fetch(base+path,{signal:t.signal});
+      if(r.status===400)throw Object.assign(new Error('The network rejected this address.'),{final:true});
+      if(r.ok)return{data:await r.json(),src:new URL(base).hostname};
+    }catch(e){
+      if(e.final)throw e;
+    }finally{t.done()}
+  }
+  throw new Error('Could not reach Bitcoin data services. Check your connection and try again.');
+}
+
+async function rpc(urls,method,params){
+  for(const u of urls){
+    const t=withTimeout(8000);
+    try{
+      const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:t.signal});
+      if(!r.ok)continue;
+      const j=await r.json();
+      if(j.result!==undefined)return j.result;
+    }catch(e){}finally{t.done()}
+  }
+  throw new Error('unreachable');
+}
+
+function fmt(n,d){return n.toLocaleString('en-US',{maximumFractionDigits:d})}
+
+async function checkBtc(addr,type){
+  const [info,txs]=await Promise.all([btcGet(`/address/${addr}`),btcGet(`/address/${addr}/txs`)]);
+  const c=info.data.chain_stats,m=info.data.mempool_stats;
+  const balance=(c.funded_txo_sum-c.spent_txo_sum)+(m.funded_txo_sum-m.spent_txo_sum);
+  const spent=c.spent_txo_count+m.spent_txo_count;
+  const txCount=c.tx_count+m.tx_count;
+  const p2pk=txs.data.some(t=>t.vout.some(o=>o.scriptpubkey_type==='p2pk'&&o.scriptpubkey_address===addr));
+  let v;
+  if(balance<=0){
+    v={cls:'grey',title:'Empty address',msg:spent>0?'This address has spent before, so its public key is public. There is no balance left, so nothing is at risk right now.':'There is no balance here, so nothing is at risk right now.',
+      steps:['Do not send new funds to this address if it has spent before.','Use a fresh address from your wallet for every payment you receive.']};
+  }else if(p2pk){
+    v={cls:'red',title:'Exposed by design (P2PK)',msg:'This address holds very old pay-to-public-key outputs. The full public key is written directly on-chain.',
+      steps:['If you control these coins, move them to a fresh address that has never spent.','Send a small test amount first, then the rest.']};
+  }else if(type.key==='p2tr'){
+    v={cls:'red',title:'Exposed by design (Taproot)',msg:'Taproot outputs carry a public key directly in the output, so it is visible from the moment funds arrive. This is safe today, but it is the main reason proposals like BIP-360 exist.',
+      steps:['Avoid keeping long-term savings on a single Taproot address.','Follow your wallet\'s official updates for post-quantum output types.','Never enter your recovery phrase on a site offering a "Taproot quantum upgrade".']};
+  }else if(spent>0){
+    v={cls:'amber',title:'Exposed by reuse',msg:`Coins were spent from this address ${spent} time${spent>1?'s':''}, which revealed its public key. Funds are still sitting here.`,
+      steps:['Stop receiving new payments on this address.','Create a fresh address in your official wallet and move the remaining balance there.','Send a small test amount first.','Make sure your wallet sends change to new addresses.']};
+  }else{
+    v={cls:'green',title:'Public key hidden',msg:'Funds have arrived but nothing has been spent from this address, so only a hash of the public key is on-chain.',
+      steps:['Keep it that way: after you spend from it, send any change to a new address.','Avoid sharing this address publicly alongside your identity.']};
+  }
+  if(type.key==='p2pkh'&&!p2pk)v.note='Very early coins may sit in P2PK outputs that some explorers do not link to this address. If this address dates back to 2009 or 2010, treat it as exposed.';
+  const kv=[['Address',addr],['Type',type.name],['Balance',fmt(Math.max(balance,0)/1e8,8)+' BTC'],['Transactions',fmt(txCount,0)],['Spends from address',fmt(spent,0)],['P2PK outputs',p2pk?'Found':'None in recent history']];
+  return{...v,net:'BITCOIN MAINNET',kv,chains:[],src:'Source: '+info.src};
+}
+
+async function checkEvm(addr){
+  const rows=await Promise.all(EVM_CHAINS.map(async ch=>{
+    try{
+      const [nonce,bal,code]=await Promise.all([rpc(ch.rpc,'eth_getTransactionCount',[addr,'latest']),rpc(ch.rpc,'eth_getBalance',[addr,'latest']),rpc(ch.rpc,'eth_getCode',[addr,'latest'])]);
+      return{ch,nonce:parseInt(nonce,16),bal:Number(BigInt(bal))/1e18,contract:code&&code!=='0x'};
+    }catch(e){return{ch,fail:true}}
+  }));
+  const ok=rows.filter(r=>!r.fail);
+  if(!ok.length)throw new Error('Could not reach EVM networks. Check your connection and try again.');
+  const contract=ok.some(r=>r.contract);
+  const sent=ok.some(r=>r.nonce>0);
+  const funded=ok.some(r=>r.bal>0);
+  let v;
+  if(contract){
+    v={cls:'grey',title:'Smart contract account',msg:'This address has contract code on at least one chain. Its security depends on the contract and its signers, not on a single exposed key.',
+      steps:['Check which keys or signers control this contract.','Watch for account abstraction wallets that add post-quantum signature options.']};
+  }else if(sent&&funded){
+    v={cls:'amber',title:'Exposed by use',msg:'This account has sent transactions, so its public key can be recovered from its signatures. The same key controls this address on every EVM chain.',
+      steps:['Keep daily activity and long-term savings in separate wallets.','For long-term holdings, use a fresh address that has never sent a transaction.','Review and revoke old token approvals.','Never sign a message to "activate quantum protection".']};
+  }else if(sent){
+    v={cls:'grey',title:'Exposed, but empty',msg:'This account has sent transactions, so its key is public, but no native balance was found on the checked chains.',
+      steps:['Do not use this address for long-term savings.','Tokens are not included in this check. Review them in your wallet.']};
+  }else if(funded){
+    v={cls:'green',title:'Public key hidden',msg:'This account has received funds but never sent a transaction on the checked chains, so its public key has not been revealed.',
+      steps:['Keep it as a receive-only vault if possible.','Remember that one outgoing transaction on any EVM chain reveals the key everywhere.']};
+  }else{
+    v={cls:'grey',title:'Unused account',msg:'No transactions and no native balance found on the checked chains.',
+      steps:['Nothing to do. A fresh, unused address is the safest starting point.']};
+  }
+  const chains=rows.map(r=>r.fail?{name:r.ch.name,pill:'grey',label:'Unavailable'}:r.contract?{name:r.ch.name,pill:'blue',label:'Contract'}:{name:r.ch.name,pill:sent?'red':'green',label:`${r.nonce>0?'Key exposed':sent?'Exposed via other chain':'Hidden'} · ${fmt(r.bal,6)} ${r.ch.sym}`});
+  const kv=[['Address',addr],['Type','EVM account'],['Outgoing transactions',ok.map(r=>`${r.ch.name}: ${r.nonce}`).join(' · ')]];
+  return{...v,net:'EVM · ETHEREUM · BNB CHAIN · BASE',kv,chains,src:'Source: public RPC endpoints'};
+}
+
+function renderWallet(addr,r){
+  $('w-band').className='band '+r.cls;
+  $('w-net').textContent=r.net;
+  $('w-title').textContent=r.title;
+  $('w-msg').textContent=r.note?r.msg+' '+r.note:r.msg;
+  $('w-kv').replaceChildren(...r.kv.map(([k,v])=>{
+    const d=document.createElement('div'),t=document.createElement('dt'),s=document.createElement('dd');
+    t.textContent=k;s.textContent=v;d.append(t,s);return d;
+  }));
+  $('w-chains').replaceChildren(...r.chains.map(c=>{
+    const d=document.createElement('div'),n=document.createElement('b'),p=document.createElement('span');
+    d.className='chain';n.textContent=c.name;p.className='pill '+c.pill;p.textContent=c.label;d.append(n,p);return d;
+  }));
+  $('w-steps').replaceChildren(...r.steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
+  $('w-src').textContent=r.src;
+  walletReport=[`Quantum exposure check`,`Address: ${addr}`,`Network: ${r.net}`,`Result: ${r.title}`,r.msg,...r.chains.map(c=>`${c.name}: ${c.label}`),`Never share your recovery phrase with anyone.`].join('\n');
+  $('wallet-result').hidden=false;
+}
+
+async function runWallet(){
+  const addr=$('wallet-input').value.trim();
+  $('wallet-err').hidden=true;$('wallet-result').hidden=true;
+  if(!addr){showErr('wallet-err','Enter a public address first.');return}
+  const type=detect(addr);
+  if(type.error){showErr('wallet-err',type.error);return}
+  $('wallet-btn').disabled=true;$('wallet-btn').textContent='Checking...';
+  try{
+    const r=type.net==='btc'?await checkBtc(addr,type):await checkEvm(addr);
+    renderWallet(addr,r);
+  }catch(e){showErr('wallet-err',e.message)}
+  finally{$('wallet-btn').disabled=false;$('wallet-btn').textContent='Check'}
+}
+
+function showErr(id,msg){$(id).textContent=msg;$(id).hidden=false}
+
+$('wallet-form').addEventListener('submit',e=>{e.preventDefault();runWallet()});
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{$('wallet-input').value=b.dataset.sample;runWallet()}));
+
+const TRUSTED=['nist.gov','ethereum.org','bitcoin.org','bitcoincore.org','ledger.com','trezor.io','metamask.io','binance.com','coinbase.com','trustwallet.com','github.com'];
+const BRANDS=['ledger','trezor','metamask','binance','coinbase','trustwallet','trust-wallet','phantom','exodus','bitcoin','ethereum','solana','safepal','okx','bybit'];
+const BAIT=['quantum','pqc','post-quantum','migrate','migration','upgrade','claim','airdrop','validate','sync','rectify'];
+const RISKY_TLD=['.xyz','.top','.click','.live','.site','.online','.icu','.vip','.tk','.ml','.ga','.cf','.gq','.buzz','.rest'];
+const SEED=['seed phrase','recovery phrase','secret phrase','private key','12 words','24 words','12-word','24-word','mnemonic'];
+const URGENT=['urgent','immediately','within 24 hours','24 hours','before it is too late','or lose','will be frozen','will be lost','final notice'];
+
+function hostOf(text){
+  const m=text.match(/https?:\/\/[^\s"'<>]+/i)||text.match(/\b[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}\b|\b[a-z0-9-]+\.[a-z]{2,}\b/i);
+  if(!m)return'';
+  try{return new URL(/^https?:/i.test(m[0])?m[0]:'https://'+m[0]).hostname.toLowerCase()}catch(e){return''}
+}
+
+function runScam(){
+  const text=$('scam-input').value.trim();
+  $('scam-err').hidden=true;$('scam-result').hidden=true;
+  if(!text){showErr('scam-err','Paste a link or a message first.');return}
+  const low=text.toLowerCase();
+  const host=hostOf(text);
+  const flags=[];let score=0;
+  const trusted=host&&TRUSTED.some(d=>host===d||host.endsWith('.'+d));
+  if(host&&trusted)flags.push(['safe',`The domain ${host} matches a known official domain.`]);
+  if(host&&!trusted){
+    const brand=BRANDS.find(b=>host.includes(b));
+    const bait=BAIT.find(b=>host.includes(b)||low.includes(b));
+    if(brand&&bait){score+=50;flags.push(['danger',`The domain uses the name "${brand}" together with "${bait}", but it is not an official ${brand} domain.`])}
+    else if(brand){score+=30;flags.push(['warn',`The domain uses the name "${brand}" but is not its official domain.`])}
+    else if(bait){score+=15;flags.push(['warn',`The link uses "${bait}", a word common in fake migration campaigns.`])}
+    if(RISKY_TLD.some(t=>host.endsWith(t))){score+=20;flags.push(['warn','The domain ending is often used for short-lived phishing sites.'])}
+    if(host.includes('xn--')){score+=40;flags.push(['danger','The domain uses punycode (xn--), a trick to imitate real domain names with look-alike letters.'])}
+    if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){score+=35;flags.push(['danger','The link points to a raw IP address instead of a domain name.'])}
+    if((host.match(/-/g)||[]).length>=2){score+=10;flags.push(['warn','The domain has several hyphens, a common pattern in look-alike sites.'])}
+    if(/^http:\/\//i.test(text)){score+=15;flags.push(['warn','The link does not use HTTPS.'])}
+  }
+  if(SEED.some(s=>low.includes(s))){score+=60;flags.push(['danger','It asks for a recovery phrase or private key. No real upgrade ever needs this.'])}
+  if(/(connect|link|sign).{0,30}wallet|wallet.{0,30}(connect|sign)/.test(low)&&BAIT.some(b=>low.includes(b))){score+=25;flags.push(['danger','It asks you to connect or sign with your wallet as part of an "upgrade".'])}
+  if(URGENT.some(u=>low.includes(u))){score+=20;flags.push(['warn','It uses urgency or fear to rush you.'])}
+  score=Math.min(100,score);
+  if(!flags.length)flags.push(['info','No known red flags found. That does not prove it is safe. Verify through official channels.']);
+  let cls,title,msg;
+  if(score>=50){cls='red';title='High risk';msg='Several strong scam signals. Do not open, connect or sign anything.'}
+  else if(score>=20){cls='amber';title='Suspicious';msg='Some warning signs. Verify through the official website or app before doing anything.'}
+  else{cls='green';title='No strong signals';msg=trusted?'This looks like an official domain. Still, never enter your recovery phrase anywhere.':'Nothing obvious was found, but stay careful.'}
+  $('s-band').className='band '+cls;
+  $('s-title').textContent=`${title} · ${score}/100`;
+  $('s-msg').textContent=msg;
+  $('s-meter').style.width=Math.max(4,score)+'%';
+  $('s-meter').style.background=`var(--${cls})`;$('s-meter').style.color=`var(--${cls})`;
+  $('s-flags').replaceChildren(...flags.map(([k,t])=>{const d=document.createElement('div');d.className='flag '+k;d.textContent=t;return d}));
+  scamReport=[`Fake quantum upgrade check`,`Result: ${title} (${score}/100)`,...flags.map(f=>`- ${f[1]}`),`Real upgrades never ask for your recovery phrase.`].join('\n');
+  $('scam-result').hidden=false;
+}
+
+$('scam-form').addEventListener('submit',e=>{e.preventDefault();runScam()});
+document.querySelectorAll('[data-scam]').forEach(b=>b.addEventListener('click',()=>{$('scam-input').value=b.dataset.scam;runScam()}));
+
+async function copy(text,btn){
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';
+    document.body.append(t);t.select();document.execCommand('copy');t.remove();
+  }
+  const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1800);
+}
+$('w-copy').addEventListener('click',e=>copy(walletReport,e.currentTarget));
+$('s-copy').addEventListener('click',e=>copy(scamReport,e.currentTarget));
+</script>
+</body>
+</html>
