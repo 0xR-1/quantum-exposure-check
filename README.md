@@ -25,11 +25,11 @@ No quantum computer can break these signatures today. The point is to understand
 - Detects address reuse, Taproot key exposure, old P2PK outputs and smart contract accounts
 - Says "Incomplete check" when a network does not respond, instead of guessing
 - Check up to 20 addresses at once, one per line
-- Share a link that opens the same check, save a result image, copy a text report or export JSON
+- Share a link that opens the same check, save a result image, copy a text report, or export JSON and CSV
 
 **Scam check**
 - Flags fake "quantum upgrade" and "migration" links and messages
-- Detects brand impersonation, risky domains, punycode, raw IPs, pressure tactics, requests for recovery phrases and requests to sign messages, permits or approvals
+- Detects brand impersonation, look-alike domains, risky domains, punycode, raw IPs, pressure tactics, requests for recovery phrases and requests to sign messages, permits or approvals
 - Works with messages in all supported languages
 
 **Guide**

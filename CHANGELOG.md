@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- New warm orange look with higher text contrast
+- Common questions section
+- Links to the source code, methodology, security policy and changelog on the page
+- Official source links on the standards cards and a last updated date
+- Batch results can be exported as CSV
+- Scam check detects look-alike domains such as metamsk or rnetamask
+
 ## 1.3.1
 
 - Bitcoin and Litecoin: reads up to about 225 past transactions to find an older reveal date
