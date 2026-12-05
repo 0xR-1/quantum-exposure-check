@@ -6,6 +6,10 @@ This page explains how each result is decided, what data is used, and where the 
 
 A wallet is at quantum risk when its public key is visible on-chain while it still holds funds. Most address types only publish a hash of the public key until the first spend. Some publish the key directly.
 
+## Address validation
+
+Before any check, the address checksum is verified: Base58Check for legacy Bitcoin, Litecoin and Tron addresses, Bech32 and Bech32m for SegWit and Taproot, and EIP-55 for mixed-case EVM addresses. A typo is reported instead of checking a different address.
+
 ## Bitcoin and Litecoin
 
 Data: address statistics and recent transactions from mempool.space (Bitcoin), blockstream.info (Bitcoin backup) and litecoinspace.org (Litecoin).
@@ -14,6 +18,7 @@ Data: address statistics and recent transactions from mempool.space (Bitcoin), b
 |---|---|
 | Balance is zero | Empty |
 | The address received old P2PK outputs | Exposed by design (P2PK) |
+| Bitcoin address active in 2009 or 2010 and holds funds | Early-era address, treated as exposed |
 | Address is Taproot (P2TR) and holds funds | Exposed by design (Taproot) |
 | The address has spent before and still holds funds | Exposed by reuse |
 | The address holds funds and has never spent | Public key hidden |
@@ -22,7 +27,7 @@ Data: address statistics and recent transactions from mempool.space (Bitcoin), b
 
 ## EVM networks
 
-Data: public RPC endpoints for Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon. For each network the tool reads the transaction count, the native balance, the contract code and the USDT and USDC balances.
+Data: public RPC endpoints for Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon. For each network the tool reads the transaction count, the native balance, the contract code and the USDT, USDC, DAI and USDe balances where those tokens exist.
 
 | Condition | Result |
 |---|---|

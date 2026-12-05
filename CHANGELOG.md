@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Address checksum validation (Base58Check, Bech32, Bech32m, EIP-55), so a typo is caught before any check runs
+- DAI and USDe balances on EVM networks
+- Bitcoin addresses active in 2009 or 2010 are flagged as early-era and treated as exposed
+- Privacy hint under the input, with a note about VPN and Tor Browser
+
 ## 1.4.0
 
 - New warm orange look with higher text contrast

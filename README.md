@@ -21,7 +21,9 @@ No quantum computer can break these signatures today. The point is to understand
 - EVM: Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon, checked together, because one key controls the same address on every EVM chain
 - Litecoin, Solana and Tron
 - Shows since when a key has been visible, with a link to the transaction that revealed it
-- Native balances plus USDT and USDC, so a wallet holding only stablecoins is not shown as empty
+- Native balances plus USDT, USDC, DAI and USDe on EVM, and USDT and USDC on Solana and Tron, so a stablecoin-only wallet is not shown as empty
+- Validates address checksums (Base58Check, Bech32, Bech32m, EIP-55) so typos are caught before checking
+- Flags Bitcoin addresses active in 2009 or 2010 as early-era and exposed
 - Detects address reuse, Taproot key exposure, old P2PK outputs and smart contract accounts
 - Says "Incomplete check" when a network does not respond, instead of guessing
 - Check up to 20 addresses at once, one per line
@@ -59,7 +61,7 @@ English, العربية, 中文, Türkçe, हिन्दी, বাংলা a
 - Shared links keep the address after `#`, so it stays in the browser and is never sent to the site's server.
 - A strict Content Security Policy only allows connections to the listed data sources, and the page script is pinned by hash.
 - No referrer is sent to any data source.
-- The data services can see your IP address when you run a check, like any website. Use a VPN if you want more privacy.
+- The data services can see your IP address when you run a check, like any website. Use a VPN or Tor Browser if you want more privacy.
 
 ## Install as an app
 
@@ -78,7 +80,7 @@ If every source is unreachable, the tool says so. It never shows estimated or pl
 ## Limitations
 
 - Very early Bitcoin coins held in P2PK outputs are not always linked to an address by public explorers. Addresses from 2009 to 2010 should be treated as exposed.
-- Token checks cover USDT and USDC only.
+- Token checks cover USDT, USDC, DAI and USDe on EVM, and USDT and USDC on Solana and Tron.
 - The scam check is a pattern check, not a guarantee.
 
 ## Run locally
