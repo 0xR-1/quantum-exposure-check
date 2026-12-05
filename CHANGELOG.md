@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.3.0
+
+- Added Litecoin support
+- Shows since when a public key has been visible, with a link to the revealing transaction (Bitcoin, Litecoin, Tron)
+- Real BIP-39 recovery phrase detection with checksum validation, in both tabs
+- Privacy note about IP visibility to data services
+- Added METHODOLOGY.md, SECURITY.md and this changelog
+
+## 1.2.0
+
+- Added Solana and Tron
+- USDT and USDC balances on every EVM network, Solana and Tron
+- Batch check for up to 20 addresses
+- Save a result image, export JSON
+- "Incomplete check" when a network does not respond
+- Scam check detects requests to sign messages, permits and approvals
+- Guide: NIST timeline, FN-DSA, HQC, EIP-7702, Solana, harvest now decrypt later
+- Content Security Policy and no-referrer policy
+- Installable as an app
+
+## 1.1.0
+
+- Seven languages: English, Arabic, Chinese, Turkish, Hindi, Bengali, Ukrainian
+- Arbitrum, Optimism and Polygon
+- Shareable result links
+
+## 1.0.0
+
+- First release: Bitcoin and EVM exposure check, scam check and guide

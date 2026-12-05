@@ -1,6 +1,6 @@
 # Quantum Exposure Check
 
-**Is your wallet quantum exposed?** Paste any Bitcoin, EVM, Solana or Tron address and see whether its public key is already visible on-chain.
+**Is your wallet quantum exposed?** Paste any Bitcoin, Litecoin, EVM, Solana or Tron address and see whether its public key is already visible on-chain.
 
 **Live tool:** https://0xr-1.github.io/quantum-exposure-check/
 
@@ -19,7 +19,8 @@ No quantum computer can break these signatures today. The point is to understand
 **Wallet check**
 - Bitcoin: Legacy (P2PKH), Script (P2SH), Native SegWit (P2WPKH / P2WSH) and Taproot (P2TR)
 - EVM: Ethereum, BNB Chain, Base, Arbitrum, Optimism and Polygon, checked together, because one key controls the same address on every EVM chain
-- Solana and Tron
+- Litecoin, Solana and Tron
+- Shows since when a key has been visible, with a link to the transaction that revealed it
 - Native balances plus USDT and USDC, so a wallet holding only stablecoins is not shown as empty
 - Detects address reuse, Taproot key exposure, old P2PK outputs and smart contract accounts
 - Says "Incomplete check" when a network does not respond, instead of guessing
@@ -54,10 +55,11 @@ English, العربية, 中文, Türkçe, हिन्दी, বাংলা a
 
 - Read-only. It never asks for a seed phrase, private key, wallet connection or signature.
 - Runs entirely in your browser. Nothing you enter is stored or sent anywhere except public blockchain APIs.
-- If you paste a list of words by mistake, the tool warns you instead of sending it.
+- If you paste a recovery phrase by mistake, the tool checks it against the BIP-39 word list and checksum inside your browser, clears the field and warns you. Nothing is sent.
 - Shared links keep the address after `#`, so it stays in the browser and is never sent to the site's server.
 - A strict Content Security Policy only allows connections to the listed data sources, and the page script is pinned by hash.
 - No referrer is sent to any data source.
+- The data services can see your IP address when you run a check, like any website. Use a VPN if you want more privacy.
 
 ## Install as an app
 
@@ -68,6 +70,7 @@ On mobile, open the site and choose "Add to Home Screen". It works like an app a
 - Bitcoin: [mempool.space](https://mempool.space) API, with [blockstream.info](https://blockstream.info) as backup
 - EVM: public RPC endpoints for each network
 - Solana: public Solana RPC endpoints
+- Litecoin: [litecoinspace.org](https://litecoinspace.org) API
 - Tron: [TronGrid](https://www.trongrid.io) public API
 
 If every source is unreachable, the tool says so. It never shows estimated or placeholder data.
@@ -81,6 +84,12 @@ If every source is unreachable, the tool says so. It never shows estimated or pl
 ## Run locally
 
 Download `index.html` and open it in any modern browser.
+
+## More
+
+- [How results are decided](METHODOLOGY.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
 ## Disclaimer
 
