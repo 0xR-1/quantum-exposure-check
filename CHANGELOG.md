@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Bitcoin and Litecoin: reads up to about 225 past transactions to find an older reveal date
+- Taproot: key visible since the first time the address received funds, not the first spend
+- Shows a note when an address has more history than was checked
+
 ## 1.3.0
 
 - Added Litecoin support

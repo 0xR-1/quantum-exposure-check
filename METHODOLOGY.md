@@ -18,7 +18,7 @@ Data: address statistics and recent transactions from mempool.space (Bitcoin), b
 | The address has spent before and still holds funds | Exposed by reuse |
 | The address holds funds and has never spent | Public key hidden |
 
-"Key visible since" shows the oldest confirmed spend found in the transactions the data service returns. The key may have been visible earlier, so the date is shown as "at least".
+"Key visible since" shows the oldest confirmed spend found, or for Taproot the oldest confirmed payment to the address, since Taproot shows the key as soon as funds arrive. The tool reads up to about 225 past transactions. For addresses with a longer history, the key may have been visible earlier, the date is shown as "at least", and a note says so.
 
 ## EVM networks
 
