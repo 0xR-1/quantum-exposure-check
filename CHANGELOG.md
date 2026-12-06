@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2
+
+- Green results now say clearly that they only cover quantum exposure, not phishing, malware or risky approvals
+- Accessibility: results are announced to screen readers, focus moves to the result, reduced motion is respected
+- Added CONTRIBUTING.md
+
 ## 1.5.1
 
 - Solana: counts every SPL token, so a wallet holding only other tokens is no longer shown as empty

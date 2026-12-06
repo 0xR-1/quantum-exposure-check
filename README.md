@@ -92,6 +92,7 @@ Download `index.html` and open it in any modern browser.
 - [How results are decided](METHODOLOGY.md)
 - [Security policy](SECURITY.md)
 - [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Disclaimer
 
