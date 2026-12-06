@@ -80,7 +80,7 @@ If every source is unreachable, the tool says so. It never shows estimated or pl
 ## Limitations
 
 - Very early Bitcoin coins held in P2PK outputs are not always linked to an address by public explorers. Addresses from 2009 to 2010 should be treated as exposed.
-- Token checks cover USDT, USDC, DAI and USDe on EVM, and USDT and USDC on Solana and Tron.
+- EVM checks value USDT, USDC, DAI and USDe. Other ERC-20 tokens are not seen. Solana and Tron count every token but only value stablecoins.
 - The scam check is a pattern check, not a guarantee.
 
 ## Run locally

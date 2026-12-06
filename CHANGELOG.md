@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- Solana: counts every SPL token, so a wallet holding only other tokens is no longer shown as empty
+- Tron: counts every TRC-20 token the same way
+- Methodology: scam score table, data sources and backups, updated limits
+
 ## 1.5.0
 
 - Address checksum validation (Base58Check, Bech32, Bech32m, EIP-55), so a typo is caught before any check runs

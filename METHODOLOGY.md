@@ -42,18 +42,55 @@ One key controls the same address on every EVM network, so an outgoing transacti
 
 ## Solana
 
-On Solana the address is an Ed25519 public key, so the key is always visible. Any funded Solana address is shown as exposed by design. Data comes from public Solana RPC endpoints, including USDT and USDC token accounts.
+On Solana the address is an Ed25519 public key, so the key is always visible. An address holding SOL or any token is shown as exposed by design. Data comes from public Solana RPC endpoints. USDT and USDC are valued in dollars. All other SPL tokens (Token and Token-2022 programs) are counted, so a wallet holding only other tokens is still treated as funded.
 
 ## Tron
 
-Tron uses the same signature type as EVM. The key is revealed by the first outgoing transaction. Data comes from the public TronGrid API, including the earliest outgoing transaction and the USDT balance.
+Tron uses the same signature type as EVM. The key is revealed by the first outgoing transaction. Data comes from the public TronGrid API, including the earliest outgoing transaction. USDT is valued in dollars. Other TRC-20 tokens are counted, so a wallet holding only other tokens is still treated as funded.
 
 ## Scam check
 
-A pattern check that adds points for known red flags: brand names on unofficial domains, migration and upgrade wording, risky domain endings, punycode, raw IP addresses, many hyphens, missing HTTPS, requests for recovery phrases, requests to sign messages or approvals, and pressure language. 50 points or more is high risk, 20 to 49 is suspicious. It is not a guarantee.
+A pattern check that adds points for each red flag it finds. The total is capped at 100.
+
+| Signal | Points |
+|---|---|
+| Asks for a recovery phrase or private key | 60 |
+| Brand name plus migration or upgrade wording on an unofficial domain | 50 |
+| Asks to sign a message, permit or approval in a wallet or upgrade context | 50 |
+| Look-alike of a known brand domain (for example metamsk, rnetamask) | 50 |
+| Punycode domain (xn--) | 40 |
+| Raw IP address instead of a domain | 35 |
+| Brand name on an unofficial domain | 30 |
+| Asks to connect a wallet as part of an upgrade | 25 |
+| Risky domain ending (.xyz, .top, .click and similar) | 20 |
+| Urgency or fear language | 20 |
+| Migration or upgrade wording without a brand | 15 |
+| No HTTPS | 15 |
+| Two or more hyphens in the domain | 10 |
+
+| Total | Result |
+|---|---|
+| 50 or more | High risk |
+| 20 to 49 | Suspicious |
+| Below 20 | No strong signals |
+
+A pasted recovery phrase that passes the BIP-39 checksum is cleared and reported immediately, with no score. A known official domain is marked as such. It is a pattern check, not a guarantee.
+
+## Data sources and backups
+
+| Network | Primary | Backup |
+|---|---|---|
+| Bitcoin | mempool.space | blockstream.info |
+| Litecoin | litecoinspace.org | none |
+| Each EVM network | publicnode.com RPC | official or well-known public RPC |
+| Solana | publicnode.com RPC | api.mainnet-beta.solana.com |
+| Tron | TronGrid | none |
+
+If one EVM network fails, the others still run and the result says "Incomplete check" when that could change the answer.
 
 ## Limits
 
 - Public explorers do not always link early P2PK outputs to an address. Addresses from 2009 and 2010 should be treated as exposed.
-- Only native coins, USDT and USDC are checked.
+- EVM checks value native coins, USDT, USDC, DAI and USDe. Other ERC-20 tokens are not seen, because public RPC endpoints cannot list every token an address holds.
+- Solana and Tron count all tokens but only value USDT (and USDC on Solana).
 - Results depend on public data services being available and correct.
