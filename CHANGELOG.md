@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0
+
+- New Networks tab: readiness radar for 39 networks with our own score and four tiers
+- What to do now for holders of each network
+- Next milestones list
+- Wallet results show the readiness of their network
+- `#networks` link opens the tab directly
+- Proof system shown for ZK networks, curve-based ZK proofs lower the score
+- Guide: why ZK is not automatically quantum-safe
+- Scam check: flags "ZK quantum-safe upgrade" lures
+
 ## 1.5.2
 
 - Green results now say clearly that they only cover quantum exposure, not phishing, malware or risky approvals

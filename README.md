@@ -32,12 +32,23 @@ No quantum computer can break these signatures today. The point is to understand
 **Scam check**
 - Flags fake "quantum upgrade" and "migration" links and messages
 - Detects brand impersonation, look-alike domains, risky domains, punycode, raw IPs, pressure tactics, requests for recovery phrases and requests to sign messages, permits or approvals
+- Flags "ZK quantum-safe upgrade" style lures
 - Works with messages in all supported languages
+
+**Networks**
+- Readiness radar for 39 networks, scored out of 100 with our own method
+- Four tiers: Ready, Building, On paper, Dormant
+- For every network: stage, key visibility, key change without moving funds, chosen post-quantum scheme, and what a holder should do now
+- Next milestones with dates
+- Proof system for networks that rely on zero-knowledge proofs, with curve-based ZK scored lower
+- Every wallet result also shows the readiness of its network
+- Direct link: `#networks`
 
 **Guide**
 - NIST post-quantum standards: ML-KEM, ML-DSA, SLH-DSA, FN-DSA and HQC
 - The official NIST timeline: ECDSA and EdDSA deprecated after 2030 and disallowed after 2035
 - Where Bitcoin (BIP-360), Ethereum and Solana stand
+- Why ZK proofs are not automatically quantum-safe (STARK vs SNARK)
 - Why "harvest now, decrypt later" is a different risk from blockchain signatures
 
 ## Results

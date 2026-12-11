@@ -63,6 +63,7 @@ A pattern check that adds points for each red flag it finds. The total is capped
 | Brand name on an unofficial domain | 30 |
 | Asks to connect a wallet as part of an upgrade | 25 |
 | Risky domain ending (.xyz, .top, .click and similar) | 20 |
+| "ZK" combined with quantum safety wording, on an unofficial link or with migration, claim or connect wording | 25 |
 | Urgency or fear language | 20 |
 | Migration or upgrade wording without a brand | 15 |
 | No HTTPS | 15 |
@@ -75,6 +76,32 @@ A pattern check that adds points for each red flag it finds. The total is capped
 | Below 20 | No strong signals |
 
 A pasted recovery phrase that passes the BIP-39 checksum is cleared and reported immediately, with no score. A known official domain is marked as such. It is a pattern check, not a guarantee.
+
+## Network readiness
+
+Each network is scored out of 100 from five checks.
+
+| Check | Points |
+|---|---|
+| Stage: mainnet opt-in / testnet / proposal / research / no plan | 40 / 25 / 15 / 5 / 0 |
+| Usable today: natively / experimental only / no | 15 / 5 / 0 |
+| Key visible: after first spend / depends on address type / always | 20 / 10 / 0 |
+| Change key without moving funds: yes / partly / no | 15 / 8 / 0 |
+| A post-quantum scheme has been chosen | 10 |
+| Relies on zero-knowledge proofs built on elliptic curves (for example Groth16, Halo 2, Bulletproofs+) | minus 10 |
+
+| Tier | Rule |
+|---|---|
+| Ready | Post-quantum accounts are usable natively on mainnet |
+| Building | Running on testnet, or on mainnet in a limited, experimental way |
+| On paper | A written proposal exists, nothing runs yet |
+| Dormant | Research only, or no plan |
+
+Zero-knowledge proofs are not automatically quantum-safe. SNARKs built on elliptic curves could be broken by a large quantum computer, which would allow fake proofs. STARKs and other hash-based proofs are considered quantum-resistant. The proof system is shown for networks that rely on ZK proofs.
+
+The tier shows how far a network has gone. The score adds the details, so a Building network can score higher than a Ready one. "Ready" means post-quantum accounts are available, not that existing wallets are protected: holders still need to create one and move funds.
+
+Inputs come from each network's public proposals, release notes and announcements, cross-checked with public trackers such as DefiLlama, and are reviewed by hand. The review date is shown on the page. Readiness is not a price prediction or investment advice.
 
 ## Data sources and backups
 
