@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- ZK guide card: added the Ethereum Foundation BN254 warning of 6 Dec 2026 (insecure even against non-quantum attackers; Ethereum L1 and regular wallets not affected)
+
 ## 1.6.0
 
 - New Networks tab: readiness radar for 39 networks with our own score and four tiers

@@ -48,7 +48,7 @@ No quantum computer can break these signatures today. The point is to understand
 - NIST post-quantum standards: ML-KEM, ML-DSA, SLH-DSA, FN-DSA and HQC
 - The official NIST timeline: ECDSA and EdDSA deprecated after 2030 and disallowed after 2035
 - Where Bitcoin (BIP-360), Ethereum and Solana stand
-- Why ZK proofs are not automatically quantum-safe (STARK vs SNARK)
+- Why ZK proofs are not automatically quantum-safe (STARK vs SNARK), including the BN254 warning
 - Why "harvest now, decrypt later" is a different risk from blockchain signatures
 
 ## Results
